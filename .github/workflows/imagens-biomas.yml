@@ -39,6 +39,6 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           rm -f gha-creds-*.json
-          git add public/texturas public/mapas public/mapas-nativa public/fotos
+          git add -A public
           git commit -m "Imagens dos outros biomas (Earth Engine)" || exit 0
           git push --force origin HEAD:refs/heads/imagens-arquivos
