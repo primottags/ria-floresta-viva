@@ -5,7 +5,8 @@ import { useEffect, useRef, useState } from 'react';
  * imagens Landsat reais do bioma (paisagem nativa e convertida) conforme o percentual escolhido.
  * Na Amazônia a mata some a partir das estradas, em espinha de peixe; no Cerrado, na Mata Atlântica
  * e no Pampa, lote por lote; na Caatinga e no Pantanal, em manchas.
- * Não representa nenhum município: é só uma paisagem de referência.
+ * Com o código do município, usa as texturas do tipo de vegetação e de uso mais comuns nele
+ * (campo, mangue, eucalipto, cidade...). Não é a foto do município: é uma paisagem parecida.
  */
 const S = 300;
 
@@ -17,6 +18,46 @@ const built: Partial<Record<Pattern, Built>> = {};
 const PATTERN: Record<string, Pattern> = { amazonia: 'espinha', 'mata-atlantica': 'talhoes', cerrado: 'talhoes', pampa: 'talhoes', caatinga: 'manchas', pantanal: 'manchas' };
 /** Texturas Landsat (nativo, convertido). A Amazônia usa os recortes originais de Eldorado do Carajás. */
 const texturePaths = (biome: string): [string, string] => biome === 'amazonia' ? ['/texturas/floresta.jpg', '/texturas/pasto.jpg'] : [`/texturas/${biome}-nativa.jpg`, `/texturas/${biome}-convertida.jpg`];
+
+/** Recorte de satélite para cada tipo de vegetação nativa (o mesmo tipo muda de cara conforme o bioma). */
+function nativePath(type: string | null, biome: string): string | null {
+  switch (type) {
+    case 'floresta': return biome === 'amazonia' ? '/texturas/floresta.jpg' : '/texturas/mata-atlantica-nativa.jpg';
+    case 'savana': return biome === 'caatinga' ? '/texturas/caatinga-nativa.jpg' : '/texturas/cerrado-nativa.jpg';
+    case 'campo': return biome === 'pampa' ? '/texturas/pampa-nativa.jpg' : biome === 'pantanal' ? '/texturas/pantanal-nativa.jpg' : '/texturas/tipo-campo.jpg';
+    case 'alagado': return biome === 'pantanal' ? '/texturas/pantanal-nativa.jpg' : '/texturas/tipo-alagado.jpg';
+    case 'mangue': return '/texturas/tipo-mangue.jpg';
+    default: return null;
+  }
+}
+
+/** Recorte de satélite para cada tipo de uso (pasto, lavoura, eucalipto, roça, cidade). */
+function usePath(type: string | null, biome: string): string | null {
+  switch (type) {
+    case 'pasto': return biome === 'amazonia' ? '/texturas/pasto.jpg' : biome === 'mata-atlantica' || biome === 'pampa' ? '/texturas/tipo-pasto-verde.jpg' : '/texturas/tipo-pasto.jpg';
+    case 'lavoura': return biome === 'mata-atlantica' ? '/texturas/mata-atlantica-convertida.jpg' : biome === 'pampa' ? '/texturas/pampa-convertida.jpg' : '/texturas/cerrado-convertida.jpg';
+    case 'silvicultura': return '/texturas/tipo-silvicultura.jpg';
+    case 'mosaico': return biome === 'caatinga' ? '/texturas/caatinga-convertida.jpg' : '/texturas/tipo-mosaico.jpg';
+    case 'urbano': return '/texturas/tipo-urbano.jpg';
+    default: return null;
+  }
+}
+
+/** Vegetação nativa e uso mais comuns de cada município (public/dados/tipologias.json). */
+type Typologies = { ANOS: number[] } & Record<string, [string | null, (string | null)[]]>;
+let typologies: Promise<Typologies | null> | undefined;
+const loadTypologies = () => (typologies ??= fetch('/dados/tipologias.json').then((r) => (r.ok ? (r.json() as Promise<Typologies>) : null)).catch(() => null));
+
+/** Texturas para o município no ano pedido, ou as do bioma se o município não tiver tipologia. */
+async function pathsFor(biome: string, cod?: number, year?: number): Promise<[string, string]> {
+  const base = texturePaths(biome);
+  if (!cod) return base;
+  const t = await loadTypologies(); const row = t?.[String(cod)];
+  if (!t || !row || !Array.isArray(row)) return base;
+  const years = t.ANOS; const y = year ?? 2025;
+  const i = years.reduce((best, v, k) => (Math.abs(v - y) < Math.abs((years[best] ?? 0) - y) ? k : best), 0);
+  return [nativePath(row[0], biome) ?? base[0], usePath(row[1][i] ?? null, biome) ?? base[1]];
+}
 
 function random(seed: number) {
   let s = seed >>> 0;
@@ -89,17 +130,21 @@ function loadPixels(src: string) {
 
 const textures: Record<string, Promise<[Uint8ClampedArray, Uint8ClampedArray]> | undefined> = {};
 
-export function SatTerrain({ cover, empty = false, flat = false, biome = 'amazonia' }: { cover: number; empty?: boolean; flat?: boolean; biome?: string }) {
+export function SatTerrain({ cover, empty = false, flat = false, biome = 'amazonia', cod, year }: { cover: number; empty?: boolean; flat?: boolean; biome?: string; cod?: number | undefined; year?: number | undefined }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const [tex, setTex] = useState<[Uint8ClampedArray, Uint8ClampedArray] | null>(null);
   useEffect(() => {
     let alive = true;
-    const [a, b] = texturePaths(biome);
-    // Sem as texturas do bioma, usa as da Amazônia.
-    const load = textures[biome] ??= Promise.all([loadPixels(a), loadPixels(b)]).catch(() => Promise.all([loadPixels('/texturas/floresta.jpg'), loadPixels('/texturas/pasto.jpg')]));
-    load.then((t) => { if (alive) setTex(t); }).catch(() => { textures[biome] = undefined; });
+    void pathsFor(biome, cod, year).then(([a, b]) => {
+      const key = `${a}|${b}`; const [fa, fb] = texturePaths(biome);
+      // Sem a textura do tipo, usa a do bioma; sem a do bioma, a da Amazônia.
+      const load = textures[key] ??= Promise.all([loadPixels(a), loadPixels(b)])
+        .catch(() => Promise.all([loadPixels(fa), loadPixels(fb)]))
+        .catch(() => Promise.all([loadPixels('/texturas/floresta.jpg'), loadPixels('/texturas/pasto.jpg')]));
+      return load.then((t) => { if (alive) setTex(t); }).catch(() => { textures[key] = undefined; });
+    });
     return () => { alive = false; };
-  }, [biome]);
+  }, [biome, cod, year]);
   useEffect(() => {
     const ctx = ref.current?.getContext('2d'); if (!ctx || !tex) return;
     const { field, sorted, roadDist } = build(PATTERN[biome] ?? 'espinha');
