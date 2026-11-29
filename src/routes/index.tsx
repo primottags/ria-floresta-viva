@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { ArrowRight, ChevronDown, MapPin, RotateCcw, Share2, Sprout } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Landscape, MEMORY_OPTIONS } from '@/components/forest/Landscape';
+import { Landscape } from '@/components/forest/Landscape';
 import { SatTerrain } from '@/components/forest/SatTerrain';
 import { PhotoPair } from '@/components/forest/RealPhoto';
 import type { NarrationKey } from '@/lib/narration';
@@ -203,9 +203,10 @@ function SeriesChart({ series, guess, ref, todayGuess }: { series: number[]; gue
 /** Momento de lembrar antes do chute. As escolhas ficam só no aparelho: não vão para o banco. */
 function MemoryWalk({ name, year, initial, onNext }: { name: string; year: number; initial: string[]; onNext: (list: string[]) => void }) {
   const [picked, setPicked] = useState<string[]>(initial);
+  const biome = useBiome();
   const toggle = (item: string) => setPicked((list) => list.includes(item) ? list.filter((i) => i !== item) : [...list, item]);
   return <div className="question-card"><h1>Antes do chute, volte para {name} em {year}.</h1><p className="help">Lembre do caminho de casa até a escola, ou do lugar onde você brincava. O que tinha nele? Toque em tudo que vier à memória.</p>
-    <div className="memory-chips" role="group" aria-label="Lembranças da infância">{MEMORY_OPTIONS.map((item) => <button type="button" key={item} className="memory-chip" aria-pressed={picked.includes(item)} onClick={() => toggle(item)}>{item}</button>)}</div>
+    <div className="memory-chips" role="group" aria-label="Lembranças da infância">{biome.memories.map((item) => <button type="button" key={item} className="memory-chip" aria-pressed={picked.includes(item)} onClick={() => toggle(item)}>{item}</button>)}</div>
     <p className="help small-note">Essas lembranças não são gravadas. Elas só aparecem de novo para você no final.</p>
     <div className="choice-stack"><Button variant="forest" size="xl" onClick={() => onNext(picked)}>{picked.length ? 'Continuar' : 'Não lembro, continuar'} <ArrowRight aria-hidden="true" /></Button></div></div>;
 }

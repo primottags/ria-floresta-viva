@@ -89,8 +89,8 @@ function Guide() {
     <h3>Entrevista com uma pessoa mais velha</h3>
     <ol>
       <li>Em que ano você nasceu e onde morava quando tinha 10 anos?</li>
-      <li>Como era a mata perto da sua casa? Do que você brincava?</li>
-      <li>Que bichos, árvores, rios ou igarapés você via e hoje não vê mais?</li>
+      <li>Como era a mata, o cerrado, a caatinga ou o campo perto da sua casa? Do que você brincava?</li>
+      <li>Que bichos, árvores, rios, córregos ou igarapés você via e hoje não vê mais?</li>
       <li>Se o município fosse dividido em 10 pedaços, quantos você acha que eram mata, cerrado, caatinga ou campo nativo naquela época?</li>
       <li>O que você gostaria que as crianças de hoje ainda pudessem ver?</li>
     </ol>
