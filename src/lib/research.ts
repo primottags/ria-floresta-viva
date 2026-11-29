@@ -6,6 +6,15 @@ const UF: Record<string, string> = { '11': 'RO', '12': 'AC', '13': 'AM', '14': '
 /** Sigla do estado a partir dos dois primeiros dígitos do código IBGE. */
 export const ufOf = (cod: number) => UF[String(cod).slice(0, 2)] ?? '';
 export const normalize = (text: string) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('pt-BR');
+/** Chave de busca: sem acento, sem apóstrofo e com hífen como espaço ("Sant'Ana" acha "Santana"). */
+export const searchKey = (text: string) => normalize(text).replace(/['’`´]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+/** Municípios que batem com a busca: nome igual primeiro, depois os que começam com o texto, depois o resto. */
+export function matchMunicipalities(list: Municipality[], query: string) {
+  const q = searchKey(query);
+  if (!q) return list;
+  const rank = (m: Municipality) => { const name = searchKey(m[0]); return name === q ? 0 : name.startsWith(q) ? 1 : 2; };
+  return list.filter((m) => searchKey(`${m[0]} ${ufOf(m[1])}`).includes(q)).map((m, i) => [rank(m), i, m] as const).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(([, , m]) => m);
+}
 export const referenceYear = (birth: number) => Math.max(1985, birth + 10);
 export const isAdult = (birth: number, currentYear: number) => currentYear - birth >= 18;
 export const isPrototype = (host: string) => host.includes('preview') || host === 'localhost' || host === '127.0.0.1' || host === '[::1]';

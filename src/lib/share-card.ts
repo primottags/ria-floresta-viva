@@ -65,7 +65,10 @@ export async function createShareCard(name: string, year: number, guess: number,
       ctx.fillStyle = '#ffffff'; ctx.fillRect(left, y + 18, box, box);
       const frame = Math.max(0, Math.min(40, (yr as number) - 1985));
       ctx.drawImage(map.img, 0, frame * map.h, map.w, map.h, left + (box - dw) / 2, y + 18 + (box - dh) / 2, dw, dh);
-      ctx.fillStyle = tone as string; ctx.font = '700 46px "Bricolage Grotesque"'; ctx.fillText(`${Math.round(value as number)}% ${theme.noun}`, left, y + 18 + box + 58);
+      // Diminui a letra até o texto caber na largura do quadro ("vegetação nativa" é comprido).
+      const label = `${Math.round(value as number)}% ${theme.noun}`; let size = 46;
+      do { ctx.font = `700 ${size}px "Bricolage Grotesque"`; size -= 2; } while (size > 26 && ctx.measureText(label).width > box);
+      ctx.fillStyle = tone as string; ctx.fillText(label, left, y + 18 + box + 58);
     });
     y += 18 + box + 58;
     ctx.font = '22px "Atkinson Hyperlegible"'; ctx.fillStyle = forest;

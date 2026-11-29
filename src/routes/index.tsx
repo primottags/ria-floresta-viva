@@ -9,7 +9,7 @@ import { PhotoPair } from '@/components/forest/RealPhoto';
 import type { NarrationKey } from '@/lib/narration';
 import { RealMap } from '@/components/forest/RealMap';
 import { A11yBar, isLight, useLightMode } from '@/components/forest/A11yBar';
-import { CONSENT, birthDecade, canRecord, countUse, forestAt, insertResearch, isAdult, isPrototype, normalize, referenceYear, responseCode, type ForestData, type Municipality, type Residence, ufOf } from '@/lib/research';
+import { CONSENT, birthDecade, canRecord, countUse, forestAt, insertResearch, isAdult, isPrototype, matchMunicipalities, normalize, referenceYear, responseCode, type ForestData, type Municipality, type Residence, ufOf } from '@/lib/research';
 import { createShareCard } from '@/lib/share-card';
 import { BIOMES, DEFAULT_BIOME, biomeBySlug, type Biome } from '@/lib/biomes';
 
@@ -83,7 +83,7 @@ function Start({ biome, setBiome, agreed, setAgreed, begin, explore }: { biome: 
       <Button variant="forest" size="xl" disabled={!agreed} onClick={begin}>Começar <ArrowRight aria-hidden="true" /></Button>
       <Button variant="link" className="text-link" onClick={explore}>Ver só os dados, sem participar</Button>
       <Link to="/painel" className="text-link panel-link">O que o Brasil lembra: ver o painel</Link>
-      <Link to="/sala" className="text-link">Sou professor(a): modo sala de aula</Link>
+      {/* Modo sala de aula escondido por enquanto (decisão de 29/11); a página /sala continua no código. */}
     </div>
   </section>;
 }
@@ -104,7 +104,7 @@ function QuestionFrame({ step, exploring, children }: { step: Step; exploring: b
 function PlaceQuestion({ data, loading, error, exploring, onChoose, onOutside }: { data: ForestData | undefined; loading: boolean; error: boolean; exploring: boolean; onChoose: (m: Municipality) => void; onOutside: () => void }) {
   const b = useBiome();
   const [query, setQuery] = useState(''); const [active, setActive] = useState(0);
-  const options = useMemo(() => (data?.m ?? []).filter((m) => normalize(`${m[0]} ${ufOf(m[1])}`).includes(normalize(query.trim()))), [data, query]);
+  const options = useMemo(() => matchMunicipalities(data?.m ?? [], query), [data, query]);
   const total = options.length + (exploring ? 0 : 1);
   const choose = (i: number) => { const m = options[i]; if (m) onChoose(m); else if (!exploring) { onOutside(); setQuery(''); setActive(0); } };
   const keys = (e: KeyboardEvent) => { if (e.key === 'ArrowDown') { e.preventDefault(); setActive((a) => Math.min(total - 1, a + 1)); } if (e.key === 'ArrowUp') { e.preventDefault(); setActive((a) => Math.max(0, a - 1)); } if (e.key === 'Enter') { e.preventDefault(); choose(active); } };
