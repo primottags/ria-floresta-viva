@@ -12,13 +12,13 @@ import argparse, json, pathlib, sys
 import ee
 
 RAIZ = pathlib.Path(__file__).resolve().parents[1]
-sys.path[:0] = [str(RAIZ / "pesquisa" / "mapas"), str(RAIZ / "pesquisa" / "fotos")]
-import gerar_fotos, gerar_mapas_brasil, gerar_texturas  # noqa: E402
+sys.path[:0] = [str(RAIZ / "pesquisa" / "mapas"), str(RAIZ / "pesquisa" / "fotos"), str(RAIZ / "pesquisa" / "dados")]
+import gerar_fotos, gerar_mapas_brasil, gerar_texturas, gerar_tipologias  # noqa: E402
 
 p = argparse.ArgumentParser()
 p.add_argument("--chave", help="arquivo JSON da conta de serviço, ou adc para usar as credenciais do ambiente")
 p.add_argument("--projeto", default="prisma-dados-495316")
-p.add_argument("--so", choices=["texturas", "mapas", "fotos"], nargs="*")
+p.add_argument("--so", choices=["texturas", "tipos", "tipologias", "mapas", "fotos"], nargs="*")
 a = p.parse_args()
 
 if a.chave == "adc":
@@ -33,7 +33,12 @@ else:
     ee.Initialize(project=a.projeto)
 
 pub = RAIZ / "public"
-etapas = a.so or ["texturas", "mapas", "fotos"]
+etapas = a.so or ["texturas", "tipos", "tipologias", "mapas", "fotos"]
+if "tipos" in etapas:
+    # Texturas por tipo de vegetação/uso; os candidatos ficam em pesquisa/fotos/candidatos para conferência.
+    gerar_texturas.rodar_tipos(pub / "texturas", RAIZ / "pesquisa" / "fotos" / "candidatos")
+if "tipologias" in etapas and not (pub / "dados" / "tipologias.json").exists():
+    gerar_tipologias.rodar(pub / "dados" / "tipologias.json")
 if "texturas" in etapas:
     gerar_texturas.rodar(pub / "texturas")
     for f in (pub / "texturas").glob("cand-*.jpg"):
