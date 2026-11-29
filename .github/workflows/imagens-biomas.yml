@@ -32,13 +32,14 @@ jobs:
       - run: pip install earthengine-api requests pillow
       - name: Gerar imagens
         timeout-minutes: 320
-        run: python pesquisa/gerar_imagens_brasil.py --chave adc
+        # pesquisa/etapas_imagens.txt (opcional) limita as etapas, ex.: "tipos tipologias".
+        run: python pesquisa/gerar_imagens_brasil.py --chave adc $( [ -s pesquisa/etapas_imagens.txt ] && echo --so $(cat pesquisa/etapas_imagens.txt) )
       - name: Gravar no branch
         if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           rm -f gha-creds-*.json
-          git add -A public
+          git add -A public pesquisa/fotos/candidatos
           git commit -m "Imagens dos outros biomas (Earth Engine)" || exit 0
           git push --force origin HEAD:refs/heads/imagens-arquivos

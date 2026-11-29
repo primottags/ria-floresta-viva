@@ -43,6 +43,21 @@ ESCOLHIDOS = {
 }
 
 
+# Texturas por tipo de vegetação ou de uso (o chute usa a do tipo mais comum no município).
+# tipo: (meses secos, classes que o recorte deve ter, [(nome, lon, lat)]). O primeiro de cada lista é o
+# escolhido até a conferência; ESCOLHIDOS_TIPOS troca quando outro candidato ficar melhor.
+TIPOS = {
+    "campo": ((6, 9), [12, 29, 50], [("canastra", -46.60, -20.20), ("veadeiros", -47.75, -14.05), ("cima-da-serra", -50.15, -29.05)]),
+    "mangue": ((6, 9), [5, 32], [("braganca", -46.65, -0.92), ("raposa", -44.10, -2.42), ("caravelas", -39.22, -17.72)]),
+    "alagado": ((7, 10), [11], [("pocone", -56.65, -17.20), ("marajo", -49.30, -0.95), ("taim", -52.55, -32.60)]),
+    "silvicultura": ((6, 9), [9], [("tres-lagoas", -52.30, -20.90), ("telemaco", -50.55, -24.25), ("aracruz", -40.25, -19.75)]),
+    "urbano": ((6, 9), [24], [("sao-paulo", -46.52, -23.56), ("belo-horizonte", -43.95, -19.92), ("fortaleza", -38.54, -3.77)]),
+    "pasto": ((6, 9), [15], [("paranaiba", -51.20, -19.70), ("sao-miguel-araguaia", -50.20, -13.30), ("itapetinga", -40.25, -15.25)]),
+    "mosaico": ((6, 9), [21], [("sul-de-minas", -45.90, -21.60), ("agreste-pe", -36.60, -8.90), ("serrana-es", -40.90, -20.10)]),
+}
+ESCOLHIDOS_TIPOS = {}
+
+
 def preparar(img, bandas):
     qa = img.select("QA_PIXEL")
     limpo = qa.bitwiseAnd(0b11010).eq(0)
@@ -58,6 +73,32 @@ def foto(regiao, meses):
          .filterBounds(regiao).filterDate("2023-01-01", "2025-12-31").filter(filtro)
          .map(lambda i: preparar(i, novas)))
     return c.median().visualize(bands=["r", "g", "b"], **VIS)
+
+
+def recorte(regiao, meses):
+    url = foto(regiao, meses).getThumbURL({"dimensions": LADO, "region": regiao, "format": "png"})
+    return Image.open(io.BytesIO(requests.get(url, timeout=300).content)).convert("RGB").resize((LADO, LADO))
+
+
+def rodar_tipos(saida, candidatos=None):
+    """Grava tipo-<tipo>.jpg e, se candidatos for uma pasta, os candidatos com a fração da classe no nome."""
+    saida = pathlib.Path(saida); saida.mkdir(parents=True, exist_ok=True)
+    mapa = ee.Image(ASSET).select("classification_2025")
+    for tipo, (meses, classes, lista) in TIPOS.items():
+        alvo = mapa.remap(classes, [1] * len(classes), 0)
+        escolhido = ESCOLHIDOS_TIPOS.get(tipo, lista[0][0])
+        for nome, lon, lat in lista:
+            if nome != escolhido and not candidatos:
+                continue
+            regiao = ee.Geometry.Point([lon, lat]).buffer(METROS).bounds()
+            frac = round(100 * list(alvo.reduceRegion(ee.Reducer.mean(), regiao, 30, maxPixels=1e9).getInfo().values())[0])
+            img = recorte(regiao, meses)
+            print(f"tipo {tipo} {nome}: {frac}% da classe", flush=True)
+            if candidatos:
+                pasta = pathlib.Path(candidatos); pasta.mkdir(parents=True, exist_ok=True)
+                img.save(pasta / f"{tipo}-{nome}-{frac}.jpg", "JPEG", quality=82, optimize=True)
+            if nome == escolhido:
+                img.save(saida / f"tipo-{tipo}.jpg", "JPEG", quality=82, optimize=True)
 
 
 def rodar(saida, projeto=None):
