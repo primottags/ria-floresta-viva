@@ -19,13 +19,23 @@ export function RealPhoto({ cod, year, size }: { cod: number; year: number; size
 }
 
 /** Bloco da revelação: a foto do ano da lembrança ao lado da foto de 2025. Some se não houver foto. */
-export function PhotoPair({ cod, year, name }: { cod: number; year: number; name: string }) {
+/** Como ler a foto em cada bioma (a vegetação nativa não tem a mesma cor em todos). */
+const PHOTO_HINT: Record<string, string> = {
+  amazonia: 'Verde-escuro é floresta; bege e marrom são pasto, roça e solo exposto.',
+  'mata-atlantica': 'Verde-escuro é mata; verde-claro, bege e marrom são pasto, lavoura, roça e solo exposto.',
+  cerrado: 'Na seca, o cerrado nativo aparece verde-oliva e marrom, com textura irregular; talhões retos e lisos são lavoura e pasto plantado.',
+  caatinga: 'Na seca, a caatinga nativa fica cinza e marrom-avermelhada, em manchas irregulares; áreas lisas e claras costumam ser pasto, roça e solo exposto.',
+  pampa: 'O campo nativo aparece verde e verde-amarelado, irregular; retângulos retos são lavoura, arroz e plantio de árvores.',
+  pantanal: 'Verde-escuro são capões e matas; verde-claro e bege irregulares são campos nativos que alagam; formas retas costumam ser pasto plantado.',
+};
+
+export function PhotoPair({ cod, year, name, biome = 'amazonia' }: { cod: number; year: number; name: string; biome?: string }) {
   const index = usePhotoIndex(); const size = index.data?.[String(cod)];
   if (!size) return null;
   const then = nearestPhotoYear(year);
   return <section className="photo-pair" aria-labelledby="fotos-titulo">
     <h2 id="fotos-titulo" className="photo-pair-title">Do alto, como uma foto</h2>
-    <p className="help">{name} visto pelo satélite Landsat, em cores naturais. Verde-escuro é mata; bege e marrom são pasto, roça e solo exposto. A linha branca é o limite do município.</p>
+    <p className="help">{name} visto pelo satélite Landsat, em cores naturais. {PHOTO_HINT[biome] ?? PHOTO_HINT['amazonia']} A linha branca é o limite do município.</p>
     <div className="photo-pair-grid">
       <figure><RealPhoto cod={cod} year={then} size={size} /><figcaption>{then}{then !== year ? <small> (foto mais próxima de {year})</small> : null}</figcaption></figure>
       <figure><RealPhoto cod={cod} year={2025} size={size} /><figcaption>2025</figcaption></figure>

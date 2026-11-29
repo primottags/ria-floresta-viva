@@ -1,37 +1,44 @@
-# Gera texturas, mapas e fotos dos outros biomas no Earth Engine e grava no branch imagens-biomas.
-# Para rodar: enviar qualquer commit para o branch "gerar-imagens".
-# Precisa do segredo GEE_CHAVE_JSON (chave JSON de uma conta de serviço registrada no Earth Engine).
+# Gera texturas, mapas e fotos dos outros biomas no Earth Engine e grava no branch imagens-arquivos (para virar PR).
+# Usa o código do próprio commit enviado para gerar-imagens.
+# Para rodar: enviar qualquer commit para o branch "gerar-imagens". Se o tempo acabar, roda de novo e continua
+# de onde parou (pula o que já está no branch imagens-arquivos).
+# Entra no Google Cloud sem chave guardada: federação de identidade do GitHub (pool "github",
+# provedor "ria-floresta") no projeto prisma-dados-495316, como a conta de serviço imagens-biomas.
 name: Imagens dos biomas
 on:
   push:
     branches: [gerar-imagens]
 permissions:
   contents: write
+  id-token: write
 jobs:
   gerar:
     runs-on: ubuntu-latest
-    timeout-minutes: 340
+    timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: imagens-biomas
+          fetch-depth: 0
+      - name: Continuar de onde parou
+        run: |
+          if git fetch origin imagens-arquivos; then git checkout origin/imagens-arquivos -- public; fi
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/796325696553/locations/global/workloadIdentityPools/github/providers/ria-floresta
+          service_account: imagens-biomas@prisma-dados-495316.iam.gserviceaccount.com
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - run: pip install earthengine-api requests pillow
       - name: Gerar imagens
-        env:
-          GEE_CHAVE_JSON: ${{ secrets.GEE_CHAVE_JSON }}
-        run: |
-          printf '%s' "$GEE_CHAVE_JSON" > "$RUNNER_TEMP/chave.json"
-          python pesquisa/gerar_imagens_brasil.py --chave "$RUNNER_TEMP/chave.json"
-          rm -f "$RUNNER_TEMP/chave.json"
+        timeout-minutes: 320
+        run: python pesquisa/gerar_imagens_brasil.py --chave adc
       - name: Gravar no branch
         if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public/texturas public/mapas public/mapas-nativa public/fotos
+          rm -f gha-creds-*.json
+          git add -A public
           git commit -m "Imagens dos outros biomas (Earth Engine)" || exit 0
-          git pull --rebase origin imagens-biomas
-          git push origin HEAD:imagens-biomas
+          git push --force origin HEAD:refs/heads/imagens-arquivos
