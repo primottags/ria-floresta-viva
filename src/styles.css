@@ -543,3 +543,16 @@ details.number-alt label { display:flex; justify-content:center; align-items:cen
 .bioma-caatinga { --leaf-one: oklch(.55 .05 125); --leaf-two: oklch(.62 .05 110); --leaf-three: oklch(.48 .06 140); --leaf-four: oklch(.38 .05 120); --hill-far: oklch(.83 .04 90); --hill-near: oklch(.74 .05 80); --land: oklch(.72 .07 65); }
 .bioma-pampa { --leaf-one: oklch(.6 .1 130); --leaf-two: oklch(.68 .1 120); --leaf-three: oklch(.52 .09 138); --leaf-four: oklch(.4 .08 150); }
 .bioma-pantanal { --leaf-one: oklch(.48 .1 145); --leaf-two: oklch(.6 .1 128); --leaf-three: oklch(.4 .08 150); --leaf-four: oklch(.34 .07 152); }
+.site-footer a, .method-note a, .about-page a { text-decoration:underline; text-underline-offset:3px; }
+.about-page section { max-width:760px; margin-top:34px; }
+.about-page h2 { font-family:var(--font-display); font-size:22px; font-weight:600; margin-bottom:10px; }
+.about-page section p, .about-page section li { font-size:16px; line-height:1.6; }
+.about-page section p + p { margin-top:10px; }
+.about-page ul { list-style:disc; padding-left:22px; display:grid; gap:8px; }
+.about-table { display:grid; border:1px solid var(--border); border-radius:8px; overflow:hidden; margin-bottom:14px; }
+.about-row { display:grid; grid-template-columns:1.1fr 0.9fr 2.2fr; gap:12px; padding:12px 14px; font-size:15px; line-height:1.5; }
+.about-row + .about-row { border-top:1px solid var(--border); }
+.about-head { background:var(--muted); font-weight:600; font-size:13px; }
+@media (max-width:640px) { .about-row { grid-template-columns:1fr; gap:4px; } .about-head { display:none; } }
+.about-cite { background:var(--muted); border-left:3px solid var(--primary); padding:14px 16px; border-radius:4px; font-size:15px; }
+.about-page .action-stack { margin-top:36px; }
