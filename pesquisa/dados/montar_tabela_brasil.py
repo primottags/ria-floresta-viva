@@ -10,6 +10,8 @@ Regras:
 - Indicador: Amazônia e Mata Atlântica -> floresta (classes 3, 4, 5, 6, 7, 49);
   Cerrado, Caatinga, Pantanal e Pampa -> vegetação nativa (floresta + formações não florestais
   10, 11, 12, 29, 32, 50, 77, 84), porque ali o natural também é savana, caatinga e campo.
+  No Pantanal soma também a água (33): na cheia o campo alagado vira lâmina d'água no mapa, e sem
+  a água o indicador sobe e desce com a enchente em vez de mostrar a conversão da paisagem.
 - Percentual sobre a área total do município (todos os biomas, inclusive água).
 - Saída: <bioma>.json (m = [nome, cod_ibge, [pct por ano]]) e uma tabela longa em CSV.
   A Amazônia sai idêntica à versão anterior (540 municípios).
@@ -21,9 +23,11 @@ import pandas as pd
 
 FLORESTA = [3, 4, 5, 6, 7, 49]
 VEG_NATIVA = FLORESTA + [10, 11, 12, 29, 32, 50, 77, 84]
+NATIVA_E_AGUA = VEG_NATIVA + [33]
+NOME_IND = {id(FLORESTA): "floresta", id(VEG_NATIVA): "vegetacao_nativa", id(NATIVA_E_AGUA): "vegetacao_nativa_e_agua"}
 BIOMAS = {"amazonia": ("Amazônia", FLORESTA), "mata-atlantica": ("Mata Atlântica", FLORESTA),
           "cerrado": ("Cerrado", VEG_NATIVA), "caatinga": ("Caatinga", VEG_NATIVA),
-          "pantanal": ("Pantanal", VEG_NATIVA), "pampa": ("Pampa", VEG_NATIVA)}
+          "pantanal": ("Pantanal", NATIVA_E_AGUA), "pampa": ("Pampa", VEG_NATIVA)}
 MIN_PCT = 10
 
 def ler(caminho):
@@ -54,11 +58,11 @@ def main(entrada, saida):
         m = [[idx[1], idx[0], [round(float(v), 2) for v in pct.loc[idx]]] for idx in dentro]
         m.sort(key=lambda r: (0 if str(r[1]).startswith("15") else 1, r[0].lower()))
         (saida / f"{slug}.json").write_text(json.dumps({"ano0": anos_int[0], "anoN": anos_int[-1], "colecao": "11", "bioma": nome_bioma,
-            "indicador": "floresta" if classes is FLORESTA else "vegetacao_nativa", "recorte": f"municípios com pelo menos {MIN_PCT}% da área no bioma {nome_bioma}",
+            "indicador": NOME_IND[id(classes)], "recorte": f"municípios com pelo menos {MIN_PCT}% da área no bioma {nome_bioma}",
             "m": m}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         longa = pct.copy(); longa.columns = anos_int; longa = longa.stack().rename("indicador_pct").reset_index()
         longa = longa.rename(columns={"level_3": "ano", "geocode": "cod_ibge", "municipality": "municipio", "state": "estado"})
-        longa["bioma"] = nome_bioma; longa["indicador"] = "floresta" if classes is FLORESTA else "vegetacao_nativa"
+        longa["bioma"] = nome_bioma; longa["indicador"] = NOME_IND[id(classes)]
         longa["pct_area_no_bioma"] = longa["cod_ibge"].map({k[0]: round(float(v), 1) for k, v in pct_area.loc[dentro].items()})
         longas.append(longa); resumo[slug] = len(m)
     pd.concat(longas).to_csv(saida / "indicador_municipios_por_bioma.csv", index=False, encoding="utf-8")

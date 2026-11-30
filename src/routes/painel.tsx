@@ -19,6 +19,6 @@ function Painel() {
     <h1>O que o Brasil lembra</h1>
     <p className="reveal-sentence">Cada pessoa contou quanta floresta, mata, cerrado, caatinga ou campo nativo lembra de ter visto aos 10 anos no seu município. Aqui juntamos essas lembranças e comparamos com o que os satélites registraram.</p>
     <MemoryPanel />
-    <div className="action-stack"><Link to="/" className="panel-cta">Fazer o meu chute <ArrowRight aria-hidden="true" /></Link></div>
+    <p className="method-note">Os números do satélite vêm do MapBiomas, Coleção 11. <Link to="/sobre">Veja como são calculados</Link>.</p><div className="action-stack"><Link to="/" className="panel-cta">Fazer o meu chute <ArrowRight aria-hidden="true" /></Link></div>
   </main></div>;
 }
