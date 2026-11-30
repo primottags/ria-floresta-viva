@@ -9,9 +9,9 @@ import { PhotoPair } from '@/components/forest/RealPhoto';
 import type { NarrationKey } from '@/lib/narration';
 import { RealMap } from '@/components/forest/RealMap';
 import { A11yBar, isLight, useLightMode } from '@/components/forest/A11yBar';
-import { CONSENT, birthDecade, canRecord, countUse, forestAt, insertResearch, isAdult, isPrototype, matchMunicipalities, normalize, referenceYear, responseCode, type ForestData, type Municipality, type Residence, ufOf } from '@/lib/research';
+import { CONSENT, birthDecade, canRecord, countUse, forestAt, insertResearch, isAdult, isPrototype, matchMunicipalities, normalize, referenceYear, searchKey, responseCode, type ForestData, type Municipality, type Residence, ufOf } from '@/lib/research';
 import { createShareCard } from '@/lib/share-card';
-import { BIOMES, DEFAULT_BIOME, biomeBySlug, type Biome } from '@/lib/biomes';
+import { BIOMES, DEFAULT_BIOME, biomeBySlug, type Biome, type BiomeSlug } from '@/lib/biomes';
 
 const BiomeContext = createContext<Biome>(DEFAULT_BIOME);
 const useBiome = () => useContext(BiomeContext);
@@ -71,11 +71,36 @@ function Index() {
   </div></BiomeContext.Provider>;
 }
 
+type BiomeIndex = { m: [string, number, BiomeSlug[]][] };
+/** "Não sabe o bioma?": a pessoa digita o município e a página mostra em que bioma ele fica. */
+function BiomeFinder({ biome, setBiome }: { biome: Biome; setBiome: (b: Biome) => void }) {
+  const [query, setQuery] = useState('');
+  const [open, setOpen] = useState(false);
+  const index = useQuery({ queryKey: ['municipios-biomas'], enabled: open, staleTime: Infinity, queryFn: async () => { const r = await fetch('/dados/municipios-biomas.json'); if (!r.ok) throw new Error('Índice indisponível'); return r.json() as Promise<BiomeIndex>; } });
+  const q = searchKey(query);
+  const found = useMemo(() => {
+    if (q.length < 3 || !index.data) return [];
+    const rank = (n: string) => { const k = searchKey(n); return k === q ? 0 : k.startsWith(q) ? 1 : 2; };
+    return index.data.m.filter((m) => searchKey(`${m[0]} ${ufOf(m[1])}`).includes(q)).sort((a, b) => rank(a[0]) - rank(b[0])).slice(0, 5);
+  }, [index.data, q]);
+  const bySlug = (s: BiomeSlug) => biomeBySlug(s) ?? DEFAULT_BIOME;
+  if (!open) return <button type="button" className="text-link finder-toggle" onClick={() => setOpen(true)}>Não sabe o bioma? Descubra pelo seu município</button>;
+  return <div className="biome-finder">
+    <label htmlFor="finder-input">Digite o município onde você passou a infância</label>
+    <input id="finder-input" className="finder-input" autoFocus autoComplete="off" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Ex.: Santarém, Petrolina, Bagé" />
+    {index.isLoading && <p className="help">Carregando a lista de municípios…</p>}
+    {index.isError && <p className="help">Não conseguimos carregar a lista agora. Escolha pela paisagem que você lembra.</p>}
+    {q.length >= 3 && index.data && found.length === 0 && <p className="help">Não achamos esse nome. Confira a grafia.</p>}
+    <ul className="finder-list" aria-live="polite">{found.map(([name, cod, slugs]) => <li key={cod}><span><b>{name}</b> ({ufOf(cod)}) fica {slugs.map((s, i) => <span key={s}>{i > 0 ? (i === slugs.length - 1 ? ' e ' : ', ') : ''}{bySlug(s).inName}</span>)}.</span><span className="finder-picks">{slugs.map((s) => <button key={s} type="button" className={`finder-pick${s === biome.slug ? ' is-on' : ''}`} aria-pressed={s === biome.slug} onClick={() => setBiome(bySlug(s))}>{s === biome.slug ? `${bySlug(s).name} ✓` : `Escolher ${bySlug(s).name}`}</button>)}</span></li>)}</ul>
+    {found.some((f) => f[2].length > 1) && <p className="help">Quando o município fica em mais de um bioma, escolha a paisagem que você lembra.</p>}
+  </div>;
+}
+
 function Start({ biome, setBiome, agreed, setAgreed, begin, explore }: { biome: Biome; setBiome: (b: Biome) => void; agreed: boolean; setAgreed: (v: boolean) => void; begin: () => void; explore: () => void }) {
   const terms = useQuery({ queryKey: ['terms'], queryFn: async () => { const r = await fetch('/termo_v1.json'); if (!r.ok) throw new Error('Termo indisponível'); return r.json() as Promise<string[]>; } });
   return <section className="start-page" aria-labelledby="title">
     <div className="hero-scene"><header className="start-top"><div className="wordmark"><Sprout aria-hidden="true" /><span>{biome.title[0]}<br />{biome.title[1]}</span></div><div className="award-mark"><strong>9º Prêmio MapBiomas</strong>Categoria Comunicação</div></header><Landscape cover={100} intro biome={biome.slug} /><div className="hero-copy"><p className="eyebrow">{biome.name} · Memória · Paisagem</p><h1 id="title">{biome.hook}</h1><p>Uma viagem curta entre o que você lembra e o que os satélites registraram {biome.inName}.</p></div><span className="hero-caption">6 biomas · 41 anos de história · a sua memória</span></div>
-    <section className="biome-picker" aria-labelledby="bioma-titulo"><h2 id="bioma-titulo">Em que bioma você passou a infância?</h2><p className="help">Se não souber, escolha pela paisagem que você lembra. Dá para trocar depois.</p><div className="biome-grid" role="radiogroup" aria-labelledby="bioma-titulo">{BIOMES.map((b) => <button key={b.slug} type="button" role="radio" aria-checked={b.slug === biome.slug} className={`biome-card biome-${b.slug}`} onClick={() => setBiome(b)}><strong>{b.name}</strong><span>{b.card}</span></button>)}</div></section>
+    <section className="biome-picker" aria-labelledby="bioma-titulo"><h2 id="bioma-titulo">Em que bioma você passou a infância?</h2><p className="help">Se não souber, escolha pela paisagem que você lembra. Dá para trocar depois.</p><div className="biome-grid" role="radiogroup" aria-labelledby="bioma-titulo">{BIOMES.map((b) => <button key={b.slug} type="button" role="radio" aria-checked={b.slug === biome.slug} className={`biome-card biome-${b.slug}`} onClick={() => setBiome(b)}><strong>{b.name}</strong><span>{b.card}</span></button>)}</div><BiomeFinder biome={biome} setBiome={setBiome} /></section>
     <div className="consent-panel"><A11yBar target={() => document.querySelector('main')} narration="inicio" />
       <p className="consent-text">{CONSENT}</p>
       <details className="terms"><summary>Ler o termo completo <ChevronDown aria-hidden="true" /></summary><div>{terms.isLoading && <p>Carregando o termo…</p>}{terms.isError && <p>Não conseguimos carregar o termo agora. Tente recarregar a página.</p>}{terms.data?.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}</div></details>

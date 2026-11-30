@@ -556,3 +556,13 @@ details.number-alt label { display:flex; justify-content:center; align-items:cen
 @media (max-width:640px) { .about-row { grid-template-columns:1fr; gap:4px; } .about-head { display:none; } }
 .about-cite { background:var(--muted); border-left:3px solid var(--primary); padding:14px 16px; border-radius:4px; font-size:15px; }
 .about-page .action-stack { margin-top:36px; }
+.finder-toggle { margin-top:6px; }
+.biome-finder { margin-top:16px; padding:16px; border:1px solid var(--border); border-radius:10px; background:var(--card); display:grid; gap:8px; }
+.biome-finder label { font-weight:600; font-size:15px; }
+.finder-input { width:100%; min-height:48px; padding:10px 14px; border:1.5px solid var(--border); border-radius:8px; background:var(--background); font-size:17px; }
+.finder-input:focus-visible { outline:2px solid var(--primary); outline-offset:2px; }
+.finder-list { display:grid; gap:8px; }
+.finder-list li { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding:10px 0; border-top:1px solid var(--border); font-size:15px; line-height:1.45; }
+.finder-picks { display:flex; flex-wrap:wrap; gap:6px; }
+.finder-pick { min-height:40px; padding:6px 12px; border-radius:999px; border:1.5px solid var(--primary); color:var(--primary); background:transparent; font-size:14px; font-weight:600; }
+.finder-pick.is-on { background:var(--primary); color:var(--primary-foreground); }
