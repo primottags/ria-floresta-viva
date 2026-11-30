@@ -219,12 +219,14 @@ h1, h2, h3 { font-family: var(--font-display); line-height: 1.15; font-weight: 6
 .chart-guess { fill:var(--memory); stroke:var(--memory-foreground); stroke-width:1.5; }
 .chart-now { fill:var(--earth); stroke:var(--background); stroke-width:2; }
 .chart-guess-hollow { fill:var(--background); stroke:var(--memory); stroke-width:3; }
-.chart-legend { display:flex; gap:24px; justify-content:center; font-size:14px; }
+.chart-legend { display:flex; flex-wrap:wrap; gap:8px 20px; justify-content:center; font-size:14px; }
 .chart-legend span { display:flex; gap:8px; align-items:center; }
 .chart-legend i { width:11px; height:11px; border-radius:50%; }
 .legend-guess { background:var(--memory); }
 .legend-real { background:var(--forest); }
 .legend-now { background:var(--earth); }
+.legend-guess-hollow { background:var(--background); box-shadow:inset 0 0 0 2.5px var(--memory); }
+.chart-note { font-size:12px; color:var(--muted-foreground); text-align:center; margin-top:4px; }
 .action-stack { display:flex; flex-direction:column; gap:12px; margin-top:35px; }
 .scene-sun { fill:var(--sun); }
 .scene-cloud { fill:var(--background); }
