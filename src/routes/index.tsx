@@ -116,9 +116,9 @@ function Start({ biome, setBiome, agreed, setAgreed, begin, explore }: { biome: 
 /** Fala gravada de cada etapa (ver src/lib/narration.ts). */
 function narrationFor(step: Step, exploring: boolean, biome: Biome): NarrationKey | undefined {
   const map: Partial<Record<Step, NarrationKey>> = { place: exploring ? 'explorar' : 'municipio', birth: 'nascimento', guess: biome.slug === 'amazonia' ? 'chute' : `chute-${biome.slug}`, today: 'hoje', future: 'futuro', residence: 'moradia', reveal: 'revelacao' };
-  // A fala gravada das lembranças cita igarapé; nos outros biomas a tela é lida pela voz do aparelho.
-  if (step === 'memory' && biome.slug !== 'amazonia') return undefined;
-  return step === 'memory' ? 'lembrancas' : map[step];
+  // A fala das lembranças da Amazônia cita igarapé; os outros biomas usam a versão com rio.
+  if (step === 'memory') return biome.slug === 'amazonia' ? 'lembrancas' : 'lembrancas-geral';
+  return map[step];
 }
 /** Na revelação, depois da fala gravada, tocam os números da pessoa, também gravados (public/vozes/numeros). */
 const revealSummary = () => { const el = document.querySelector<HTMLElement>('.reveal-sentence'); const n = (k: string) => el?.dataset[k]; const clip = (kind: string, v: string | undefined) => v === undefined ? [] : [`/vozes/numeros/${kind}-${v}.mp3`]; return [...clip('lembrou', n('lembrou')), ...clip('satelite', n('satelite')), ...clip('hoje', n('hoje')), ...clip('chutou', n('chutou'))]; };
