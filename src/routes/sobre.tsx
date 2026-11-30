@@ -14,7 +14,8 @@ export const Route = createFileRoute('/sobre')({
 const ROWS: [string, string, string][] = [
   ['Amazônia', 'Floresta', 'Formação florestal, formação savânica, mangue, floresta alagável, restinga arbórea e as demais classes de floresta da legenda (classes 3, 4, 5, 6, 7 e 49).'],
   ['Mata Atlântica', 'Mata (floresta)', 'As mesmas classes de floresta da Amazônia. Eucalipto e pinus contam como silvicultura, não como mata.'],
-  ['Cerrado, Caatinga, Pampa e Pantanal', 'Vegetação nativa', 'Floresta mais as formações não florestais naturais: campo alagado, formação campestre, afloramento rochoso, apicum, restinga herbácea e outras (classes 10, 11, 12, 29, 32, 50, 77 e 84). Nesses biomas a paisagem natural também é campo, savana e caatinga.'],
+  ['Cerrado, Caatinga e Pampa', 'Vegetação nativa', 'Floresta mais as formações não florestais naturais: campo alagado, formação campestre, afloramento rochoso, apicum, restinga herbácea e outras (classes 10, 11, 12, 29, 32, 50, 77 e 84). Nesses biomas a paisagem natural também é campo, savana e caatinga.'],
+  ['Pantanal', 'Vegetação nativa e água', 'A vegetação nativa acima mais rios, lagos e baías (classe 33). Na cheia, o campo alagado aparece no mapa como água; sem somar a água, o número subiria e desceria com a enchente em vez de mostrar a troca de paisagem natural por pasto e lavoura.'],
 ];
 
 function Sobre() {
