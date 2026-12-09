@@ -48,7 +48,8 @@ export function countUse(etapa: 'inicio' | 'revelacao' | 'painel', modo?: 'parti
 }
 export const birthDecade = (birth: number) => Math.min(2010, Math.floor(birth / 10) * 10);
 export interface PanelGroup { n: number; chute: number; real: number; diferenca: number }
-export interface PanelData { minimo: number; total: number; atualizado: string; geracoes: (PanelGroup & { rotulo: string })[]; estados: (PanelGroup & { uf: string })[] }
+export interface LossGroup { n: number; lembrada: number; real: number; pct_mais: number }
+export interface PanelData { minimo: number; total: number; atualizado: string; geracoes: (PanelGroup & { rotulo: string })[]; estados: (PanelGroup & { uf: string })[]; perda?: (LossGroup & { geracoes: (LossGroup & { rotulo: string })[] }) | null }
 /** Médias públicas da pesquisa (só grupos com pelo menos `minimo` respostas, calculadas no banco). */
 export async function fetchPanel(fetcher: typeof fetch = fetch): Promise<PanelData> {
   const res = await fetcher(`${ENDPOINT}/rpc/painel_publico`, {
@@ -61,6 +62,11 @@ export async function fetchPanel(fetcher: typeof fetch = fetch): Promise<PanelDa
 }
 /** Frase do achado principal: a geração que mais se afasta do satélite. */
 export function panelHeadline(data: PanelData) {
+  const loss = data.perda;
+  if (loss && loss.n >= data.minimo && Math.round(loss.lembrada) !== Math.round(loss.real)) {
+    const l = Math.round(loss.lembrada); const r = Math.round(loss.real);
+    return `Quem participou acha que o seu município perdeu, em média, ${l} ${l === 1 ? 'ponto' : 'pontos'} de paisagem nativa desde a infância. O satélite mostra ${r}.`;
+  }
   const top = [...data.geracoes].sort((a, b) => Math.abs(b.diferenca) - Math.abs(a.diferenca))[0];
   if (!top) return null;
   const pts = Math.abs(Math.round(top.diferenca));
