@@ -82,10 +82,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "A floresta da sua infância" },
-      { name: "description", content: "Uma viagem pela memória da paisagem natural do Brasil, bioma por bioma." },
+      { name: "description", content: "Quanta floresta tinha na sua cidade quando você era criança? Compare a sua lembrança com 40 anos de mapas de satélite do MapBiomas." },
       { name: "author", content: "Priscila Motta Gadelha Silva" },
       { property: "og:title", content: "A floresta da sua infância" },
-      { property: "og:description", content: "Uma viagem pela memória da paisagem natural do Brasil, bioma por bioma." },
+      { property: "og:description", content: "Quanta floresta tinha na sua cidade quando você era criança? Compare a sua lembrança com 40 anos de mapas de satélite do MapBiomas." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
 

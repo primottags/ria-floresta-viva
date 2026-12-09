@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
+import { seo } from '@/lib/seo';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 import { Eye, Printer, RotateCcw, School, Sprout } from 'lucide-react';
@@ -8,10 +9,11 @@ import { BIOMES, DEFAULT_BIOME, type Biome } from '@/lib/biomes';
 import { forestAt, normalize, ufOf, type ForestData, type Municipality } from '@/lib/research';
 
 export const Route = createFileRoute('/sala')({
-  head: () => ({ meta: [
-    { title: 'Modo sala de aula · A floresta da sua infância' },
-    { name: 'description', content: 'Atividade para turmas: três gerações chutam quanta floresta, mata, cerrado, caatinga ou campo havia no município e comparam com os dados do MapBiomas.' },
-  ] }),
+  head: () => seo({ path: '/sala', image: 'sala.png',
+    title: 'Atividade de Geografia: a floresta da sua cidade · A floresta da sua infância',
+    socialTitle: 'Três gerações, um mesmo lugar: atividade gratuita para a sala de aula',
+    description: 'Atividade gratuita para Geografia e Ciências: a turma chuta quanta floresta, mata, cerrado ou caatinga havia no município na infância dos avós, dos pais e dos alunos e compara com o MapBiomas. Não grava nada dos alunos.',
+    alt: 'Três gerações, um mesmo lugar: atividade para professores' }),
   component: Sala,
 });
 

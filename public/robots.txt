@@ -12,3 +12,5 @@ Allow: /
 
 User-agent: *
 Allow: /
+
+Sitemap: https://floresta-da-sua-infancia.lovable.app/sitemap.xml

@@ -1,13 +1,12 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
+import { seo } from '@/lib/seo';
 import { ArrowRight, Sprout } from 'lucide-react';
 
 export const Route = createFileRoute('/sobre')({
-  head: () => ({ meta: [
-    { title: 'Sobre os dados · A floresta da sua infância' },
-    { name: 'description', content: 'De onde vêm os números, os mapas e as fotos da página, o que cada bioma mede, os limites dos dados e como citar.' },
-    { property: 'og:title', content: 'Sobre os dados · A floresta da sua infância' },
-    { property: 'og:description', content: 'Como a página usa os dados do MapBiomas (Coleção 11) para comparar a memória com o satélite.' },
-  ] }),
+  head: () => seo({ path: '/sobre', image: 'sobre.png',
+    title: 'Sobre os dados · A floresta da sua infância',
+    description: 'De onde vêm os números, os mapas e as fotos da página: MapBiomas, Coleção 11 (1985 a 2025), e como citar.',
+    alt: 'De onde vêm os números: MapBiomas, Coleção 11' }),
   component: Sobre,
 });
 
