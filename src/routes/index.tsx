@@ -67,7 +67,7 @@ function Index() {
         {step === 'reveal' && place && birth !== undefined && guess !== undefined && <Reveal place={place} birth={birth} guess={guess} memories={memories} todayGuess={todayGuess} futureGuess={futureGuess} residence={residence} biome={biome} consented={consented} exploring={exploring} prototype={prototype} again={startExplore} />}
       </QuestionFrame>}
     </main>
-    <footer className="site-footer"><p>Fonte: Projeto MapBiomas, Coleção 11 da Série Anual de Mapas de Cobertura e Uso da Terra do Brasil (1985 a 2025).</p><p>Pesquisa de Priscila Motta Gadelha Silva, engenheira cartógrafa e agrimensora. Trabalho inscrito no 9º Prêmio MapBiomas.</p><p><Link to="/sobre">Sobre os dados e como citar</Link></p></footer>
+    <footer className="site-footer"><p>Fonte: Projeto MapBiomas, Coleção 11 da Série Anual de Mapas de Cobertura e Uso da Terra do Brasil (1985 a 2025).</p><p>Pesquisa de Priscila Motta Gadelha Silva, engenheira cartógrafa e agrimensora. Trabalho preparado para o 9º Prêmio MapBiomas.</p><p><Link to="/sobre">Sobre os dados e como citar</Link></p></footer>
   </div></BiomeContext.Provider>;
 }
 

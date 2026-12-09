@@ -568,3 +568,7 @@ details.number-alt label { display:flex; justify-content:center; align-items:cen
 .finder-picks { display:flex; flex-wrap:wrap; gap:6px; }
 .finder-pick { min-height:40px; padding:6px 12px; border-radius:999px; border:1.5px solid var(--primary); color:var(--primary); background:transparent; font-size:14px; font-weight:600; }
 .finder-pick.is-on { background:var(--primary); color:var(--primary-foreground); }
+
+.panel-section { margin-top: 2rem; }
+.panel-section .panel-key { margin-bottom: .75rem; }
+.panel-section .method-note { margin-top: 1rem; }
