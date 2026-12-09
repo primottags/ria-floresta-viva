@@ -572,3 +572,5 @@ details.number-alt label { display:flex; justify-content:center; align-items:cen
 .panel-section { margin-top: 2rem; }
 .panel-section .panel-key { margin-bottom: .75rem; }
 .panel-section .method-note { margin-top: 1rem; }
+.share-invite { text-align: center; font-size: 1.05rem; line-height: 1.4; margin-bottom: .25rem; }
+.share-invite b { font-family: var(--font-display); display: block; font-size: 1.3rem; color: var(--forest); }
